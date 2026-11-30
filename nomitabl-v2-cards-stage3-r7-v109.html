@@ -5192,7 +5192,8 @@ function closeVibeModal() {
   const s = document.getElementById('vibe-modal-sheet');
   m.style.background = 'rgba(0,0,0,0)';
   s.style.transform = 'translateY(100%)';
-  setTimeout(() => { m.style.display = 'none'; }, 400);
+  if (SEARCH_V2) m.style.pointerEvents = 'none';                                 // v10.9: taps go to the page underneath at once
+  setTimeout(() => { m.style.display = 'none'; m.style.pointerEvents = ''; }, 400);
   modalPendingSelection = new Set();
 }
 
@@ -5562,6 +5563,10 @@ const NomiSearch = (() => {
         done.push(`+ ${ch} ${p.label}`); });
     }
     if (!pinned && text !== st.p1.text) setP1Text(text);
+    // The lit bubbles take the order of the vibe pills on P2. A later new search sends the bubbles in the order the user last
+    // saw them, so its first assignment does not swap two vibes that were side by side a moment ago.
+    { const order = pillsOf(after, 'vibe').map(p => norm(p.label)), at = w => { const i = order.indexOf(norm(w.dataset.label)); return i < 0 ? 99 : i; };
+      const ws = [...selectedWrappers].map((w, i) => [w, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map(x => x[0]); selectedWrappers.clear(); ws.forEach(w => selectedWrappers.add(w)); }
     syncAllWrappers(); updateCtaVisibility();
     st.p1 = p1Inputs(); st.sig = sigOf(st.p1);
     return { changes: done, text: st.p1.text, bubbles: st.p1.vibes };
@@ -7719,7 +7724,8 @@ function closeCuisineModal() {
   const s = document.getElementById('cuisine-modal-sheet');
   m.style.background = 'rgba(0,0,0,0)';
   s.style.transform = 'translateY(100%)';
-  setTimeout(() => { m.style.display = 'none'; }, 400);
+  if (SEARCH_V2) m.style.pointerEvents = 'none';                                 // v10.9: as for the vibe sheet
+  setTimeout(() => { m.style.display = 'none'; m.style.pointerEvents = ''; }, 400);
 }
 
 function removeCuisinePill(term, e) {
